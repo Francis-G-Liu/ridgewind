@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ridgewind — a valley flight game</title>
+<link rel="stylesheet" href="./style.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "./vendor/three.module.min.js"
+  }
+}
+</script>
+</head>
+<body>
+<div id="app" aria-label="Ridgewind flight game: a 3D valley seen from behind a small aircraft"></div>
+
+<!-- Lit instruments over the 3D view -->
+<div id="hud" aria-hidden="true">
+  <div class="hud-top">
+    <div class="hud-box">
+      <div class="hud-label">ALTITUDE</div>
+      <div class="hud-value"><span id="hud-alt">0</span><span class="hud-unit"> ft</span></div>
+    </div>
+    <div class="hud-box">
+      <div class="hud-label">AIRSPEED</div>
+      <div class="hud-value"><span id="hud-spd">0</span><span class="hud-unit"> kt</span></div>
+    </div>
+    <div class="hud-box">
+      <div class="hud-label">HEADING</div>
+      <div class="hud-value"><span id="hud-hdg">000°</span></div>
+    </div>
+    <div class="hud-box">
+      <div class="hud-label">SCORE</div>
+      <div class="hud-value"><span id="hud-score">0</span></div>
+    </div>
+    <div class="hud-box">
+      <div class="hud-label">RINGS</div>
+      <div class="hud-value"><span id="hud-rings">0/8</span></div>
+    </div>
+    <div class="hud-box">
+      <div class="hud-label">TIME</div>
+      <div class="hud-value"><span id="hud-time">5:00</span></div>
+    </div>
+  </div>
+
+  <div class="hud-left">
+    <div class="gauge">
+      <div class="gauge-label">THROTTLE <span id="hud-thr">0%</span></div>
+      <div class="gauge-bar"><div id="thr-fill" class="gauge-fill thr"></div></div>
+    </div>
+    <div class="gauge">
+      <div class="gauge-label">FUEL <span id="hud-fuel">100%</span></div>
+      <div class="gauge-bar"><div id="fuel-fill" class="gauge-fill fuel"></div></div>
+    </div>
+    <div id="hud-stall" class="stall">STALL — NOSE DOWN, ADD POWER</div>
+  </div>
+
+  <div class="hud-centre">
+    <div id="horizon">
+      <div id="horizon-ball"></div>
+      <div class="horizon-line"></div>
+    </div>
+    <div id="compass"><div id="compass-strip"></div></div>
+    <div id="ring-needle">▲</div>
+    <div class="hud-centre-label">NEXT RING</div>
+  </div>
+
+  <div id="hud-msg" class="hud-msg"></div>
+  <div id="hud-warn" class="hud-warn"></div>
+</div>
+
+<!-- Start screen -->
+<div id="screen-start" class="screen">
+  <div class="panel">
+    <h1>RIDGEWIND</h1>
+    <p class="tagline">A bush plane, a mountain valley, and eight rings between you and home.</p>
+    <p class="mission"><span id="mission-name">Ring Run</span> — <span id="mission-blurb"></span></p>
+    <div class="mission-pick">
+      <button data-mission="ringRun" class="picked">Ring Run</button>
+      <button data-mission="landing">Landing Challenge</button>
+    </div>
+    <button id="btn-start" class="big">Take off</button>
+    <div id="help-list" class="help"></div>
+    <p class="fine">Fly the green ring. Mind the fuel — the runway refills it. Land gently or not at all.</p>
+  </div>
+</div>
+
+<!-- Pause screen -->
+<div id="screen-pause" class="screen hidden">
+  <div class="panel">
+    <h1>Paused</h1>
+    <p class="tagline">The valley waits. The fuel does not burn while you think.</p>
+    <button id="btn-resume" class="big">Resume flying</button>
+    <button data-restart class="ghost">Restart the sortie</button>
+  </div>
+</div>
+
+<!-- Crash / out-of-time screen -->
+<div id="screen-over" class="screen hidden">
+  <div class="panel">
+    <h1 class="end-title"></h1>
+    <div class="end-lines"></div>
+    <p class="end-score"></p>
+    <button data-restart class="big">Fly again</button>
+  </div>
+</div>
+
+<!-- Win screen -->
+<div id="screen-win" class="screen hidden">
+  <div class="panel">
+    <h1 class="end-title"></h1>
+    <div class="end-lines"></div>
+    <p class="end-score"></p>
+    <button data-restart class="big">Fly another sortie</button>
+  </div>
+</div>
+
+<p id="status" role="status" aria-live="polite"></p>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>

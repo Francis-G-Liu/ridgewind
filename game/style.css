@@ -1,0 +1,409 @@
+/* Ridgewind — lit instruments on dark glass. The HUD is DOM over the
+   3D canvas: cheap to read at a glance, and it never fights the view. */
+
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #0c1a26;
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  color: #eaf4ff;
+}
+
+#app, #app canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+}
+
+#status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---- HUD ---- */
+
+#hud {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+  text-shadow: 0 0 8px rgba(0, 0, 0, 0.7);
+}
+
+#hud.dimmed {
+  filter: brightness(0.45);
+}
+
+.hud-top {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 10px;
+}
+
+.hud-box {
+  background: rgba(8, 20, 30, 0.55);
+  border: 1px solid rgba(140, 220, 255, 0.35);
+  border-radius: 8px;
+  padding: 6px 12px;
+  min-width: 92px;
+  text-align: center;
+  backdrop-filter: blur(2px);
+}
+
+.hud-label {
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  color: #8fd8ff;
+}
+
+.hud-value {
+  font-size: 24px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: #eaf7ff;
+}
+
+.hud-unit {
+  font-size: 13px;
+  font-weight: 400;
+  color: #a8d4ea;
+}
+
+#hud-time.low {
+  color: #ffb020;
+}
+
+.hud-left {
+  position: absolute;
+  left: 16px;
+  bottom: 18px;
+  width: 210px;
+}
+
+.gauge {
+  margin-top: 10px;
+}
+
+.gauge-label {
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  color: #8fd8ff;
+  display: flex;
+  justify-content: space-between;
+}
+
+.gauge-bar {
+  height: 10px;
+  margin-top: 4px;
+  background: rgba(8, 20, 30, 0.6);
+  border: 1px solid rgba(140, 220, 255, 0.35);
+  border-radius: 5px;
+  overflow: hidden;
+}
+
+.gauge-fill {
+  height: 100%;
+  width: 0%;
+  transition: width 0.15s linear;
+}
+
+.gauge-fill.thr {
+  background: linear-gradient(90deg, #37e08a, #b8f53d);
+}
+
+.gauge-fill.fuel {
+  background: linear-gradient(90deg, #ffb020, #ff7847);
+}
+
+.gauge-fill.fuel.low {
+  background: #ff3b30;
+}
+
+.stall {
+  display: none;
+  margin-top: 12px;
+  padding: 6px 10px;
+  background: rgba(180, 20, 20, 0.75);
+  border: 1px solid #ff6b5e;
+  border-radius: 6px;
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 0.06em;
+}
+
+.stall.show {
+  display: block;
+  animation: blink 0.7s steps(2) infinite;
+}
+
+@keyframes blink {
+  50% { opacity: 0.45; }
+}
+
+.hud-centre {
+  position: absolute;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  width: 170px;
+  text-align: center;
+}
+
+#horizon {
+  width: 120px;
+  height: 120px;
+  margin: 0 auto;
+  border-radius: 50%;
+  border: 2px solid rgba(140, 220, 255, 0.5);
+  overflow: hidden;
+  position: relative;
+  background: #274b63;
+}
+
+#horizon-ball {
+  position: absolute;
+  inset: -60px;
+  background: linear-gradient(180deg, #6fb6e8 0 50%, #7a5230 50% 100%);
+  border-radius: 50%;
+}
+
+.horizon-line {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  top: 50%;
+  height: 2px;
+  background: #fff;
+  box-shadow: 0 0 6px #fff;
+}
+
+#compass {
+  margin-top: 8px;
+  height: 22px;
+  overflow: hidden;
+  border: 1px solid rgba(140, 220, 255, 0.35);
+  border-radius: 5px;
+  background: rgba(8, 20, 30, 0.55);
+  position: relative;
+}
+
+#compass-strip {
+  position: absolute;
+  top: 2px;
+  left: 50%;
+  white-space: nowrap;
+  font-size: 13px;
+  letter-spacing: 0.28em;
+  color: #cfeeff;
+}
+
+#compass-strip::before {
+  content: "N 030 060 E 120 150 S 210 240 W 300 330 N 030 060 E 120 150 S 210 240 W 300 330 ";
+}
+
+#compass::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  margin-left: -1px;
+  background: #ffb020;
+}
+
+#ring-needle {
+  display: none;
+  margin-top: 6px;
+  font-size: 20px;
+  color: #37e08a;
+  text-shadow: 0 0 8px rgba(55, 224, 138, 0.9);
+  transform-origin: 50% 0;
+}
+
+.hud-centre-label {
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  color: #8fd8ff;
+}
+
+.hud-msg {
+  position: absolute;
+  top: 84px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 8px 18px;
+  background: rgba(8, 20, 30, 0.65);
+  border: 1px solid rgba(140, 220, 255, 0.4);
+  border-radius: 8px;
+  font-size: 17px;
+  font-weight: 600;
+  opacity: 0;
+  transition: opacity 0.3s;
+  white-space: nowrap;
+}
+
+.hud-msg.show {
+  opacity: 1;
+}
+
+.hud-warn {
+  position: absolute;
+  top: 132px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 8px 18px;
+  background: rgba(160, 20, 10, 0.8);
+  border: 1px solid #ff6b5e;
+  border-radius: 8px;
+  font-size: 17px;
+  font-weight: 700;
+  opacity: 0;
+  transition: opacity 0.3s;
+  white-space: nowrap;
+}
+
+.hud-warn.show {
+  opacity: 1;
+  animation: blink 0.8s steps(2) infinite;
+}
+
+/* ---- Screens ---- */
+
+.screen {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(5, 12, 20, 0.45);
+}
+
+.screen.hidden {
+  display: none;
+}
+
+.panel {
+  width: min(560px, 92vw);
+  max-height: 92vh;
+  overflow-y: auto;
+  background: rgba(10, 24, 36, 0.92);
+  border: 1px solid rgba(140, 220, 255, 0.4);
+  border-radius: 14px;
+  padding: 28px 32px;
+  text-align: center;
+  box-shadow: 0 12px 60px rgba(0, 0, 0, 0.6);
+}
+
+.panel h1 {
+  margin: 0 0 6px;
+  font-size: 44px;
+  letter-spacing: 0.22em;
+  color: #bfe9ff;
+  text-shadow: 0 0 18px rgba(110, 200, 255, 0.65);
+}
+
+.tagline {
+  margin: 0 0 14px;
+  font-size: 16px;
+  color: #cfe8f5;
+}
+
+.mission {
+  font-size: 15px;
+  color: #ffe1a8;
+  margin: 0 0 14px;
+}
+
+.mission-pick {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  margin-bottom: 16px;
+}
+
+button {
+  cursor: pointer;
+  font: inherit;
+  color: #eaf4ff;
+  background: rgba(60, 120, 160, 0.5);
+  border: 1px solid rgba(140, 220, 255, 0.5);
+  border-radius: 8px;
+  padding: 9px 18px;
+}
+
+button:hover {
+  background: rgba(80, 150, 195, 0.65);
+}
+
+button.picked {
+  background: #2e7f7a;
+  border-color: #7fe8d8;
+}
+
+button.big {
+  display: block;
+  width: 100%;
+  margin: 10px 0;
+  padding: 14px;
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  background: #2e7f7a;
+  border-color: #7fe8d8;
+}
+
+button.ghost {
+  background: transparent;
+}
+
+.help {
+  text-align: left;
+  margin: 18px auto 6px;
+  max-width: 420px;
+  font-size: 14px;
+}
+
+.help-row {
+  display: flex;
+  gap: 12px;
+  padding: 3px 0;
+  color: #cfe8f5;
+}
+
+.help-key {
+  min-width: 110px;
+  color: #8fd8ff;
+  font-weight: 600;
+}
+
+.fine {
+  margin: 12px 0 0;
+  font-size: 13px;
+  color: #9db8c6;
+}
+
+.end-lines {
+  font-size: 16px;
+  line-height: 1.6;
+  color: #cfe8f5;
+  margin: 8px 0 14px;
+}
+
+.end-score {
+  font-size: 22px;
+  font-weight: 700;
+  color: #ffe1a8;
+}
